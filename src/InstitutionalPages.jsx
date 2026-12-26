@@ -36,7 +36,35 @@ const sectorDeliverables = [
  'Release acceptance criteria, an exception register and operating responsibilities.',
 ];
 const sectorSamples = ['technology-assessment-sample.pdf','migration-planning-template.pdf','technology-assessment-sample.pdf','technology-assessment-sample.pdf','technology-assessment-sample.pdf','release-validation-sample.pdf'];
-export function InstitutionalSectorsPage() {return <main><InstitutionHero label="WHO WE HELP" title="Technology for institutions that need dependable operations." text="Practical engineering for financial services, healthcare, public institutions and enterprise teams in Nigeria."/><section className="ng-container bl-content-section"><div className="bl-section-heading"><p className="ng-kicker">YOUR OPERATING CONTEXT</p><h2>Different institutions. Specific technology priorities.</h2><p>These are the organizations our services are designed to support. Engagement scope is agreed around your environment.</p></div><div className="bl-sector-grid">{institutionSectors.map(([name,need,approach],index)=><article id={sectorIds[index]} className="bl-sector-target" key={name}><h3>{name}</h3><p>{need}</p><p className="bl-small-copy">{approach}</p><h4>What your team receives</h4><p>{sectorDeliverables[index]}</p><a className="ng-link" href={`/resources/${sectorSamples[index]}`} download>Inspect a relevant sample <Download size={16}/></a><Link className="ng-link" to={`/contact?sector=${sectorIds[index]}#consultation`}>Discuss your requirements <ArrowRight size={16}/></Link></article>)}</div></section><NextStep/></main>;}
+export function InstitutionalSectorsPage() {
+  useEffect(() => {
+    function revealSector() {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target?.matches('.ng-sector-list details')) {
+        target.open = true;
+        target.scrollIntoView({ block: 'start' });
+      }
+    }
+    revealSector();
+    window.addEventListener('hashchange', revealSector);
+    return () => window.removeEventListener('hashchange', revealSector);
+  }, []);
+
+  return <main className="ng-container ng-sector-list">
+    <h1>Industries we serve</h1>
+    {institutionSectors.map(([name, need], index) => (
+      <details key={name} id={sectorIds[index]}>
+        <summary>{name}</summary>
+        <div>
+          <p>{need}</p>
+          <p>{sectorDeliverables[index]}</p>
+          <a href={`/resources/${sectorSamples[index]}`} download>Download sample <Download size={16} /></a>
+          <Link to={`/contact?sector=${sectorIds[index]}#consultation`}>Discuss your project <ArrowRight size={16} /></Link>
+        </div>
+      </details>
+    ))}
+  </main>;
+}
 
 const deliveryStages = [
  {id:'engage',number:'01',name:'Engage',title:'Set the direction together.',text:'Begin with the workflows that matter, the people who depend on them and the constraints the project must respect.',image:'/images/team-discussion.jpg',alt:'Professionals discussing priorities face to face',activities:['Agree the business priorities and project boundary.','Name the decision owners and success measures.','Confirm the information needed for assessment.'],output:'Engagement brief, agreed scope and acceptance criteria.',gate:'Your team approves the scope before assessment starts.'},
